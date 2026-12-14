@@ -3,7 +3,8 @@ import ReachKit
 
 extension SelfTest {
     /// S-019: commands rank among apps, Confirm shows a row first, Esc goes
-    /// back, and Eject lists disks. Every run goes to a recorder.
+    /// back, and Eject lists disks. S-066: the captures and their folder.
+    /// Every run goes to a recorder, so nothing is really captured.
     static func checkSystem(model: AppModel) async {
         guard let launcher = model.launcher else { return }
         let lm = model.launcherModel
@@ -72,6 +73,26 @@ extension SelfTest {
         check("without disks eject says so", lm.results.first?.title == SystemSource.noDisks
               && !lm.results.contains { $0.id == "system:ejectAll" })
 
+        // S-066: the captures run without asking; the folder falls back when it is gone.
+        launcher.show()
+        lm.query = "capture"
+        check("capture offers Area, Window and Screen",
+              Set(lm.results.compactMap(\.system?.command).filter(\.isCapture)) == [.captureArea, .captureWindow, .captureScreen],
+              lm.results.map(\.title).joined(separator: ", "))
+        lm.query = "capturewindow"
+        lm.openSelected()
+        check("↩ on Capture Window runs it at once and hides the launcher",
+              ran.last?.command == .captureWindow && !launcher.isVisible)
+        let picked = NSTemporaryDirectory() + "reach-captures"
+        try? FileManager.default.createDirectory(atPath: picked, withIntermediateDirectories: true)
+        settings.captureFolder = picked
+        check("captures go to the picked folder", settings.captureDestination == picked && !settings.captureFolderMissing)
+        try? FileManager.default.removeItem(atPath: picked)
+        check("a picked folder that is gone falls back and says so",
+              settings.captureDestination != picked && settings.captureFolderMissing, settings.captureDestination)
+        settings.captureFolder = nil
+
+        launcher.show()
         lm.runSystem = { _ in false }
         lm.query = "mute"
         lm.openSelected()

@@ -1,3 +1,4 @@
+import AppKit
 import ReachKit
 import SwiftUI
 
@@ -15,6 +16,42 @@ struct SystemSettingsView: View {
               footer: "Type a keyword and an app name: “quit Safari”. The keyword alone lists the running apps, the last used first. Quit All leaves Finder and Reach running.")
         group("Disks", [.eject, .ejectAll],
               footer: "Eject lists each disk; type its name after the keyword to pick one. Wait for macOS to say a disk is ejected before you unplug it.")
+        captures
+    }
+
+    /// S-066: the three screenshots and the folder they are saved in.
+    private var captures: some View {
+        Section {
+            ForEach([SystemCommand.captureArea, .captureWindow, .captureScreen], id: \.self) { command in
+                CommandRow(command: command, settings: settings)
+            }
+            LabeledContent {
+                Button("Choose…", action: chooseFolder)
+            } label: {
+                Text("Folder")
+                Text(settings.captureDestination)
+                if settings.captureFolderMissing {
+                    Text("The folder you picked is gone, so captures go here.")
+                }
+            }
+        } header: {
+            Text("Captures")
+        } footer: {
+            Text("Type “capture” to take a screenshot. Each one is saved in the folder and copied to the clipboard. Esc cancels it. Reach needs Screen Recording in System Settings > Privacy & Security.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = "Set Folder"
+        panel.message = "Choose the folder for your screenshots."
+        panel.directoryURL = URL(fileURLWithPath: settings.captureDestination)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        settings.captureFolder = url.path
     }
 
     private func group(_ title: String, _ commands: [SystemCommand], footer: String) -> some View {

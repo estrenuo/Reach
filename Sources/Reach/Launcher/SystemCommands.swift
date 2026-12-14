@@ -14,6 +14,29 @@ final class SystemSettings {
         didSet { Store.settings.set(try? JSONEncoder().encode(commands), forKey: Self.key) }
     }
 
+    /// The folder picked for screenshots (S-066); nil uses the macOS screenshot location.
+    var captureFolder: String? {
+        didSet { Store.settings.set(captureFolder, forKey: Self.captureKey) }
+    }
+    private static let captureKey = "system.captureFolder"
+
+    /// Where the next screenshot goes: the picked folder while it exists, else
+    /// the macOS screenshot location, else the Desktop.
+    var captureDestination: String {
+        ScreenCapture.folder(saved: captureFolder,
+                             macOS: UserDefaults(suiteName: "com.apple.screencapture")?.string(forKey: "location"),
+                             home: FileManager.default.homeDirectoryForCurrentUser.path) { path in
+            var folder: ObjCBool = false
+            return FileManager.default.fileExists(atPath: path, isDirectory: &folder) && folder.boolValue
+        }
+    }
+
+    /// True when a folder was picked but is gone, so Settings can say captures go elsewhere.
+    var captureFolderMissing: Bool {
+        guard let captureFolder else { return false }
+        return captureDestination != captureFolder
+    }
+
     private init() {
         let saved = Store.settings.data(forKey: Self.key)
             .flatMap { try? JSONDecoder().decode([SystemCommandSetting].self, from: $0) } ?? []
@@ -21,6 +44,7 @@ final class SystemSettings {
         commands = SystemCommandSetting.standard.map { standard in
             saved.first { $0.command == standard.command } ?? standard
         }
+        captureFolder = Store.settings.string(forKey: Self.captureKey)
     }
 
     subscript(command: SystemCommand) -> SystemCommandSetting {
@@ -34,6 +58,7 @@ final class SystemSettings {
     /// Back to the commands Reach starts with; the self-test leaves no trace this way.
     func reset() {
         commands = SystemCommandSetting.standard
+        captureFolder = nil
     }
 }
 
@@ -260,7 +285,46 @@ enum SystemRunner {
                 app.terminate()
             }
             return true
+        case .captureArea, .captureWindow, .captureScreen:
+            return capture(run.command, in: SystemSettings.shared.captureDestination)
         }
+    }
+
+    /// S-066: `screencapture` saves the file, then Reach copies the image to the
+    /// clipboard. It starts a moment later, so the launcher is gone from the
+    /// picture. Esc during the crosshair leaves no file and copies nothing.
+    /// Without Screen Recording, macOS asks for it and nothing is captured.
+    private static func capture(_ command: SystemCommand, in folder: String) -> Bool {
+        guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+            return false
+        }
+        let name = ScreenCapture.fileName(at: Date()) { FileManager.default.fileExists(atPath: folder + "/" + $0) }
+        let file = URL(fileURLWithPath: folder).appendingPathComponent(name)
+        guard let arguments = ScreenCapture.arguments(for: command, path: file.path) else { return false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            process.arguments = arguments
+            process.terminationHandler = { _ in
+                guard let data = try? Data(contentsOf: file) else { return }
+                Task { @MainActor in copyImage(data) }
+            }
+            do {
+                try process.run()
+            } catch {
+                systemLog.error("screencapture failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return true
+    }
+
+    /// PNG and TIFF, so every app can paste it.
+    private static func copyImage(_ data: Data) {
+        let board = NSPasteboard.general
+        board.clearContents()
+        board.setData(data, forType: .png)
+        if let tiff = NSImage(data: data)?.tiffRepresentation { board.setData(tiff, forType: .tiff) }
     }
 
     private static func app(_ run: SystemRun) -> NSRunningApplication? {

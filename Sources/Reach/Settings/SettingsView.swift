@@ -205,7 +205,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .search: "Apps, files and fallbacks"
         case .web: "Web searches and typed URLs"
         case .bookmarks: "Safari and Chrome bookmarks"
-        case .system: "Sleep, lock, quit apps"
+        case .system: "Sleep, lock, quit apps, screenshots"
         case .terminal: "Run a command with >"
         case .dictionary: "Define and spell words"
         case .contacts: "Find and email people"
