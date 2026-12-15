@@ -94,6 +94,7 @@ public enum SettingsIndex {
         + page("system", "Sound", ["Sound"], words: "volume mute")
         + page("system", "Apps", ["Apps"], words: "quit hide force")
         + page("system", "Disks", ["Disks"], words: "eject")
+        + page("system", "Captures", ["Captures", "Folder"], words: "screenshot capture clipboard area window screen")
         + page("terminal", "Shell Commands", ["Shell Commands", "Prefix", "Application"], words: "terminal shell command iterm >")
         + page("dictionary", "Keywords", ["Keywords", "Spelling language"], words: "define spell word")
         + page("contacts", "Contacts", ["Contacts", "Search contacts", "Email", "Email a Contact"], words: "people person")

@@ -12,7 +12,7 @@ private func settingsLabels() throws -> [(file: String, label: String)] {
     // Labels, headings and pickers; Text and Button only when short, so footers and generic buttons stay out.
     let pattern = /\b(Section|Toggle|Picker|LabeledContent|Text|Button|EditableList)\((?:title: )?"((?:[^"\\]|\\.)*)"/
     let generic: Set<String> = ["Cancel", "Done", "Remove", "Move Up", "Move Down", "Delete", "Duplicate", "Rename", "Rename…",
-                                "Reset", "Clear", "Clear…", "Filter", "Page", "Edit…", "Edit Fallbacks", "Open System Settings…",
+                                "Reset", "Clear", "Clear…", "Choose…", "Filter", "Page", "Edit…", "Edit Fallbacks", "Open System Settings…",
                                 "No custom searches", "No custom actions", "None", "Features", "Search Settings", "Always", "Never", "Selected Row Only",
                                 "Mouse Screen", "Main Screen", "Active Screen",
                                 // Sample values in text fields.

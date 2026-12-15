@@ -3,7 +3,7 @@
 A native macOS app in SwiftUI. It runs on this Mac only, with a local
 SwiftData database and no server.
 
-Status: af sinds 2026-11-07, alle stories S-001 tot S-065 done, geen verdere ontwikkeling gepland (zie README.md). De werkregels hieronder gelden voor een eventuele fix.
+Status: af sinds 2026-11-07, stories S-001 tot S-065 done; M9 (Parallels Toolbox-tools, vanaf S-066) is in 2026-12 heropend. De werkregels hieronder gelden voor een eventuele fix.
 
 ## Layout
 

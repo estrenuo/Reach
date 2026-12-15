@@ -27,7 +27,8 @@ This is the only place for what Reach has to do and how far it is. Sources are [
 | M6 Workflows (light) | 15 | 0 | 0 |
 | M7 Bookmarks, music and richer rows | 5 | 0 | 0 |
 | M8 Workflow editor | 5 | 0 | 0 |
-| **Total** | **65** | **0** | **0** |
+| M9 Toolbox tools | 1 | 0 | 0 |
+| **Total** | **66** | **0** | **0** |
 
 `## Later` is empty; `## Dropped` lists five reference screens.
 
@@ -1158,6 +1159,33 @@ UX:
 - Access: VoiceOver offers Delete on each card (it deletes the selection when the card is in it, else that card); a selected card has the Selected trait.
 Status: done
 Source: M8 goal; screen 30. `Workflows/WorkflowLibrary+Delete.swift`, `ReachKit/WorkflowEdit+Delete.swift`; `WorkflowDeleteTests`, self-test `workflowdelete`
+
+## M9 Toolbox tools
+
+Done when the Parallels Toolbox tools Sander uses run from the launcher, so Toolbox can go.
+
+### S-066 Take a screenshot to the clipboard and a folder
+As the user, I type `capture` and take a screenshot of an area, a window or the whole screen; it is saved in my folder and copied to the clipboard at once.
+Depends: S-019
+Acceptance:
+- [unit] `capture` finds Capture Area, Capture Window and Capture Screen; each has its own keyword and none asks first.
+- [unit] `ScreenCapture.arguments` gives the `screencapture` flags (`-i -s`, `-i -w`, none for the screen) plus the file path.
+- [unit] File names read "Screenshot 2026-12-14 at 09.32.30.png"; a name that exists gets " 2", " 3".
+- [unit] The folder is the one picked in Settings while it exists, else the macOS screenshot location, else ~/Desktop.
+- [self] ↩ on a capture runs it at once and hides the launcher (recorder, no real capture).
+- [self] A picked folder that is gone falls back and Settings says so.
+- [snap] Settings > System has a Captures section: the three commands and the folder with Choose….
+- [manual] A capture lands in the folder and on the clipboard (Sander, 2026-12-15).
+- [manual] Esc during the crosshair leaves no file (not yet checked).
+- [manual] Without Screen Recording, macOS asks for it; after granting it and a restart of Reach, capture works (Sander, 2026-12-15).
+UX:
+- Flow: `capture` -> three rows ranked among the apps -> ↩ hides the launcher -> a moment later the macOS crosshair or window picker -> the file in the folder and the image on the clipboard
+- Surface: launcher rows; Settings > System, section Captures
+- Defaults: all three on, no Confirm; folder = the macOS screenshot location (`com.apple.screencapture location`), else ~/Desktop
+- Words: "Capture Area", "Capture Window", "Capture Screen"; "The folder you picked is gone, so captures go here."
+- Scope: no clipboard-only or file-only variant, no timer, no screen recording
+Status: done
+Source: Parallels Toolbox Capture Area, Capture Window, Capture Screen. `ReachKit/ScreenCapture.swift`, `ReachKit/SystemCommand.swift`, `Launcher/SystemCommands.swift`, `Launcher/SystemSettingsView.swift`; `ScreenCaptureTests`, self-test `system`
 
 ---
 

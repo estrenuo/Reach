@@ -1,6 +1,7 @@
 import Foundation
 
-/// A macOS command run by keyword (S-019): `sleep`, `lock`, `restart`, `eject`.
+/// A macOS command run by keyword (S-019): `sleep`, `lock`, `restart`, `eject`,
+/// and the screenshots `capture` finds (S-066).
 /// Alfred's set, in the order of its System page. Hide, Quit, Force Quit and
 /// Quit All act on running apps (S-020).
 public enum SystemCommand: String, CaseIterable, Codable, Sendable {
@@ -8,6 +9,7 @@ public enum SystemCommand: String, CaseIterable, Codable, Sendable {
     case volumeUp, volumeDown, mute
     case eject, ejectAll
     case hide, quit, forceQuit, quitAll
+    case captureArea, captureWindow, captureScreen
 
     public var title: String {
         switch self {
@@ -29,6 +31,9 @@ public enum SystemCommand: String, CaseIterable, Codable, Sendable {
         case .quit: "Quit"
         case .forceQuit: "Force Quit"
         case .quitAll: "Quit All"
+        case .captureArea: "Capture Area"
+        case .captureWindow: "Capture Window"
+        case .captureScreen: "Capture Screen"
         }
     }
 
@@ -52,6 +57,9 @@ public enum SystemCommand: String, CaseIterable, Codable, Sendable {
         case .quit: "quit"
         case .forceQuit: "forcequit"
         case .quitAll: "quitall"
+        case .captureArea: "capturearea"
+        case .captureWindow: "capturewindow"
+        case .captureScreen: "capturescreen"
         }
     }
 
@@ -74,6 +82,9 @@ public enum SystemCommand: String, CaseIterable, Codable, Sendable {
         case .quit: "xmark.circle"
         case .forceQuit: "exclamationmark.octagon"
         case .quitAll: "xmark.square"
+        case .captureArea: "rectangle.dashed"
+        case .captureWindow: "macwindow"
+        case .captureScreen: "camera.viewfinder"
         }
     }
 
@@ -98,6 +109,9 @@ public enum SystemCommand: String, CaseIterable, Codable, Sendable {
         case .quit: "Quit a running app"
         case .forceQuit: "Force a running app to quit; unsaved changes are lost"
         case .quitAll: "Quit every app but Finder"
+        case .captureArea: "Drag over an area to save it and copy it to the clipboard"
+        case .captureWindow: "Click a window to save it and copy it to the clipboard"
+        case .captureScreen: "Save the screen and copy it to the clipboard"
         }
     }
 
@@ -152,6 +166,9 @@ public enum SystemCommand: String, CaseIterable, Codable, Sendable {
     /// Eject lists each disk; Hide, Quit and Force Quit each running app.
     /// The words after the keyword pick one. The rest are one row.
     public var takesTarget: Bool { [.eject, .hide, .quit, .forceQuit].contains(self) }
+
+    /// The screenshots (S-066), saved to a folder and copied to the clipboard.
+    public var isCapture: Bool { [.captureArea, .captureWindow, .captureScreen].contains(self) }
 }
 
 /// One command's settings: on or off, its keyword, and whether it asks first.
