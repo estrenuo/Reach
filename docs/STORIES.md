@@ -1175,8 +1175,9 @@ Acceptance:
 - [self] ↩ on a capture runs it at once and hides the launcher (recorder, no real capture).
 - [self] A picked folder that is gone falls back and Settings says so.
 - [snap] Settings > System has a Captures section: the three commands and the folder with Choose….
-- [manual] An area and a window land in the folder and on the clipboard; Esc during the crosshair leaves no file (not yet checked).
-- [manual] Without Screen Recording, macOS asks for it and nothing is captured (not yet checked).
+- [manual] A capture lands in the folder and on the clipboard (Sander, 2026-12-15).
+- [manual] Esc during the crosshair leaves no file (not yet checked).
+- [manual] Without Screen Recording, macOS asks for it; after granting it and a restart of Reach, capture works (Sander, 2026-12-15).
 UX:
 - Flow: `capture` -> three rows ranked among the apps -> ↩ hides the launcher -> a moment later the macOS crosshair or window picker -> the file in the folder and the image on the clipboard
 - Surface: launcher rows; Settings > System, section Captures
